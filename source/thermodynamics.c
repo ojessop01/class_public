@@ -2761,6 +2761,11 @@ int thermodynamics_reionization_evolve_with_tau(
   /** - Store the ionization redshift in the thermodynamics structure */
   pth->z_reio = ptw->ptrp->reionization_parameters[ptw->ptrp->index_re_reio_redshift];
 
+  /* the corresponding conformal time could not be computed before */
+  class_call(background_tau_of_z(pba,pth->z_reio,&(pth->conf_time_reio)),
+             pba->error_message,
+             pth->error_message);
+
   /** - Free tempeoraty thermo vector */
   class_call(thermodynamics_vector_free(ptv),
              pth->error_message,

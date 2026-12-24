@@ -631,6 +631,20 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('tau_reio', {'tau_reio': 0.1}),
+        ('z_reio', {'z_reio': 11.}),
+    ])
+    @attr('test_scenario')
+    def test_conformal_time_of_reionization(self, name, settings):
+        """Check that conf_time_reio is the conformal time at z_reio, whichever of tau_reio and z_reio is passed"""
+        self.cosmo.set(settings)
+        self.cosmo.compute(level=['thermodynamics'])
+        derived = self.cosmo.get_current_derived_parameters(['z_reio', 'conf_time_reio'])
+        background = self.cosmo.get_background()
+        conf_time = np.interp(derived['z_reio'], background['z'][::-1], background['conf. time [Mpc]'][::-1])
+        self.assertLess(abs(derived['conf_time_reio']/conf_time-1.), 1.e-4)
+
     def has_incompatible_input(self):
 
         should_fail = False
