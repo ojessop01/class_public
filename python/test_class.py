@@ -631,6 +631,30 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('tol_1em2', 1.e-2),
+        ('tol_3em4', 3.e-4),
+    ])
+    @attr('test_scenario')
+    def test_ncdm_quadrature_tolerance(self, name, tol):
+        """Check that the momentum sampling of ncdm integrates the test function of get_qsampling() to the requested tolerance"""
+        # The integral of f0(q) (c q^2 - d q^3 - e q^4) used in background_ncdm_test_function() is (1-1-1)/3: its relative
+        # error is that of the three moments. For a species that becomes non-relativistic, they are given by rho today
+        # (M int q^2 f0), rho at early times (int q^3 f0) and p today (int q^4 f0 / 3M)
+        T_cmb, T_ncdm, m_ncdm, deg_ncdm = 2.7255, 0.71611, 10., 0.01
+        self.cosmo.set({'T_cmb': T_cmb, 'N_ncdm': 1, 'T_ncdm': T_ncdm, 'm_ncdm': m_ncdm, 'deg_ncdm': deg_ncdm, 'tol_ncdm_bg': tol})
+        self.cosmo.compute(level=['background'])
+        background = self.cosmo.get_background()
+        rho = background['(.)rho_ncdm[0]']/background['(.)rho_g']
+        p = background['(.)p_ncdm[0]']/background['(.)rho_g']
+        M = m_ncdm/(8.617333262e-5*T_cmb*T_ncdm)
+        moment_2, moment_3, moment_4 = 1.5*1.2020569031595942, 7.*np.pi**4/120., 22.5*1.0369277551433699
+        norm = deg_ncdm*7./8.*T_ncdm**4/moment_3
+        error_2 = rho[-1]/(norm*M*moment_2)-1.
+        error_3 = rho[0]/(norm*moment_3)-1.
+        error_4 = p[-1]/(norm*moment_4/3./M)-1.
+        self.assertLess(abs(error_3+error_4-error_2), tol)
+
     def has_incompatible_input(self):
 
         should_fail = False

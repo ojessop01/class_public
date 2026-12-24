@@ -275,6 +275,15 @@ int get_qsampling(double *x,
 	NL = NLag;
       }
     }
+    /* If the last NLag was rejected, go back to NR, the smallest one found to reach the tolerance: */
+    if (NLag != NR){
+      NLag = NR;
+      compute_Laguerre(x,w,NLag,0.0,b,c,_TRUE_);
+      for (i=0; i<NLag; i++){
+	(*function)(params_for_function,x[i],&y2);
+	w[i] *= y2;
+      }
+    }
   }
 
   /* Choose best method if both works: */
