@@ -2276,9 +2276,7 @@ int perturbations_get_k_list(
 
     if (_scalars_) {
 
-      /* values until k_max; find ppt->k_size_pk along the way */
-
-      ppt->k_size_pk = 0;
+      /* values until k_max */
 
       while (k < k_max) {
         if ((pth->has_idm_dr==_TRUE_)&&(pth->n_index_idm_dr>=2)){
@@ -2296,8 +2294,6 @@ int perturbations_get_k_list(
 
         index_k++;
 
-        if ((ppt->k_size_pk == 0) && (k>ppt->k_max_for_pk))
-          ppt->k_size_pk = index_k;
       }
     }
 
@@ -2382,6 +2378,16 @@ int perturbations_get_k_list(
      }
      fclose(out);
   */
+
+  /** - find the number of values of k in the P(k,z) and T(k,z) output, that is, until the first one above ppt->k_max_for_pk */
+
+  ppt->k_size_pk = 0;
+  if (ppt->has_scalars == _TRUE_) {
+    while ((ppt->k_size_pk < ppt->k_size[ppt->index_md_scalars]) &&
+           (ppt->k[ppt->index_md_scalars][ppt->k_size_pk] <= ppt->k_max_for_pk))
+      ppt->k_size_pk++;
+    ppt->k_size_pk = MIN(ppt->k_size_pk+1,ppt->k_size[ppt->index_md_scalars]);
+  }
 
   /** - finally, find the global k_min and k_max for the ensemble of all modes (scalars, vectors, tensors) */
 

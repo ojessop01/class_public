@@ -631,6 +631,23 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('mPk_only', {}),
+        ('cl_with_larger_k', {'output': 'mPk dTk tCl', 'l_max_scalars': 3000}),
+        ('k_output_values', {'k_output_values': ','.join(['%g' % k for k in np.linspace(0.01, 0.09, 25)])}),
+        ('halofit', {'non_linear': 'halofit'}),
+    ])
+    @attr('test_scenario')
+    def test_k_range_of_pk_and_transfer(self, name, settings):
+        """Check that the P(k,z) and T(k,z) grids go up to the first wavenumber above P_k_max, whatever else is computed"""
+        k_max = 0.1
+        self.cosmo.set(dict({'output': 'mPk dTk', 'P_k_max_1/Mpc': k_max, 'z_max_pk': 1.}, **settings))
+        self.cosmo.compute()
+        for k in [self.cosmo.get_pk_and_k_and_z(nonlinear=False)[1], self.cosmo.get_transfer_and_k_and_z()[1]]:
+            self.assertGreater(len(k), 1)
+            self.assertGreaterEqual(k[-1], k_max)
+            self.assertLess(k[-2], k_max*(1.+1.e-10))
+
     def has_incompatible_input(self):
 
         should_fail = False
