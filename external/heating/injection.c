@@ -338,7 +338,7 @@ int injection_calculate_at_z(struct background* pba,
     else{
       class_stop(pin->error_message,
                  "Should store z = %.10e, but it was not in the z table (next lower = %.10e , next higher = %.10e )",
-                 pin->z_table[pin->index_z_store], pin->z_table[pin->index_z_store+1]);
+                 z, pin->z_table[pin->index_z_store], pin->z_table[pin->index_z_store+1]);
     }
   }
 
