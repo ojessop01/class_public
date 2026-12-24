@@ -199,7 +199,7 @@ int primordial_output_titles(struct perturbations * ppt,
                              char titles[_MAXTITLESTRINGLENGTH_]
                              ){
   class_store_columntitle(titles,"k [1/Mpc]",_TRUE_);
-  class_store_columntitle(titles,"P_scalar(k)",_TRUE_);
+  class_store_columntitle(titles,"P_scalar(k)",ppt->has_scalars);
   class_store_columntitle(titles,"P_tensor(k)",ppt->has_tensors);
 
   return _SUCCESS_;
@@ -218,7 +218,8 @@ int primordial_output_data(struct perturbations * ppt,
     storeidx = 0;
 
     class_store_double(dataptr, exp(ppm->lnk[index_k]), _TRUE_,storeidx);
-    class_store_double(dataptr, exp(ppm->lnpk[ppt->index_md_scalars][index_k]), _TRUE_,storeidx);
+    /* with several scalar initial conditions, this is the spectrum of the first one (the adiabatic one, if present) */
+    class_store_double(dataptr, exp(ppm->lnpk[ppt->index_md_scalars][index_k*ppm->ic_ic_size[ppt->index_md_scalars]]), ppt->has_scalars,storeidx);
     class_store_double(dataptr, exp(ppm->lnpk[ppt->index_md_tensors][index_k]), ppt->has_tensors,storeidx);
   }
 
