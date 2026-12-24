@@ -395,7 +395,6 @@ int injection_energy_injection_at_z(struct injection* pin,
   /** - Define local variable */
   double dEdt, rate;
   double h,a,b;
-  int index_inj;
 
   /* Initialize local variables */
   dEdt = 0.;
@@ -412,9 +411,8 @@ int injection_energy_injection_at_z(struct injection* pin,
              pin->error_message,
              pin->error_message);
     /* (Linearly) interpolate within the table */
-    for(index_inj=0; index_inj<pin->inj_size; ++index_inj){
-      dEdt += pin->injection_table[index_inj][pin->last_index_z_inj]*a+pin->injection_table[index_inj][pin->last_index_z_inj+1]*b;
-    }
+    /* (the total is one of the columns, it should not be added to the individual contributions) */
+    dEdt = pin->injection_table[pin->index_inj_tot][pin->last_index_z_inj]*a+pin->injection_table[pin->index_inj_tot][pin->last_index_z_inj+1]*b;
 
     *dEdt_inj = dEdt;
 
