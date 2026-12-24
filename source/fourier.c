@@ -266,7 +266,7 @@ int fourier_pk_at_z(
 
       else if (pk_output == pk_nonlinear) {
 
-        if (ln_tau < pfo->ln_tau[pfo->ln_tau_size-pfo->ln_tau_size_nl]) {
+        if ((pfo->ln_tau_size_nl == 0) || (ln_tau < pfo->ln_tau[pfo->ln_tau_size-pfo->ln_tau_size_nl])) {
           /** --> we requested P_nl(k) at tau where P_l is computed but the NL correction is NOT -> Return P_l */
           class_call(array_interpolate_spline(pfo->ln_tau,
                                               pfo->ln_tau_size,
@@ -1841,6 +1841,13 @@ int fourier_init(
       } // end loop over index_pk
     } //end loop over index_tau
 
+
+    /** --> at earlier times, where it could not be computed, set P_NL to P_L (consistently with R_NL=1) */
+    for (index_pk=0; index_pk<pfo->pk_size; index_pk++) {
+      for (index_k=0; index_k<(pfo->ln_tau_size-pfo->ln_tau_size_nl)*pfo->k_size; index_k++) {
+        pfo->ln_pk_nl[index_pk][index_k] = pfo->ln_pk_l[index_pk][index_k];
+      }
+    }
 
     /** --> spline the array of nonlinear power spectrum
             (only above the first index where it could be computed) */
