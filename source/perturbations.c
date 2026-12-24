@@ -8692,7 +8692,7 @@ int perturbations_sources(
   g = pvecthermo[pth->index_th_g];
   g_prime = pvecthermo[pth->index_th_dg];
 
-  if (pba->has_idm == _TRUE_) {
+  if ((pba->has_idm == _TRUE_) && (_scalars_)) {
     theta_idm= y[ppw->pv->index_pt_theta_idm];
     theta_idm_prime = dy[ppw->pv->index_pt_theta_idm];
   }
@@ -9560,7 +9560,7 @@ int perturbations_print_variables(double tau,
 
   /** - calculate perturbed recombination */
 
-  if ((ppt->has_perturbed_recombination == _TRUE_) && (ppw->approx[ppw->index_ap_tca] == (int)tca_off) ){
+  if ((_scalars_) && (ppt->has_perturbed_recombination == _TRUE_) && (ppw->approx[ppw->index_ap_tca] == (int)tca_off) ){
     delta_temp = y[ppw->pv->index_pt_perturbed_recombination_delta_temp];
     delta_chi =y[ppw->pv->index_pt_perturbed_recombination_delta_chi];
   }
