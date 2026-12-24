@@ -631,6 +631,21 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_metric_h_for_cdi(self):
+        """Check that the metric perturbation h of the CDI and BI modes differ by the factor omega_cdm/omega_b"""
+        # Both modes only differ by the compensated one, for which there are no metric perturbations before recombination, nor later on super-Hubble scales
+        settings = {'output': 'dTk', 'gauge': 'synchronous', 'extra_metric_transfer_functions': 'yes', 'z_max_pk': 2000., 'matter_source_in_current_gauge': 'yes',
+                    'P_k_max_1/Mpc': 0.1, 'omega_b': 0.022, 'omega_cdm': 0.12}
+        self.cosmo.set(dict(settings, ic='cdi'))
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, ic='bi'))
+        self.cosmo_newt.compute()
+        for z in [1500., 100., 0.]:
+            transfer_cdi, transfer_bi = self.cosmo.get_transfer(z), self.cosmo_newt.get_transfer(z)
+            super_hubble = transfer_cdi['k (h/Mpc)'] < 1.e-4
+            np.testing.assert_allclose(transfer_cdi['h'][super_hubble], 0.12/0.022*transfer_bi['h'][super_hubble], rtol=2.e-2)
+
     def has_incompatible_input(self):
 
         should_fail = False
