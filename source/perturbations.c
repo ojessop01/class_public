@@ -841,6 +841,12 @@ int perturbations_init(
 
       } /* end of loop over wavenumbers */
 
+      /* the perturbations at each k_output_values are appended to the same table for all initial
+         conditions: finish this initial condition before starting the next one */
+      if (ppt->k_output_values_num > 0) {
+        class_finish_parallel_except(perturbations_free_noinput(ppt));
+      }
+
     } /* end of loop over initial conditions */
 
   } /* end loop over modes */
