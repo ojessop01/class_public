@@ -4902,7 +4902,7 @@ int thermodynamics_idm_initial_temperature(
     ptdw->R_idm_b = (pvecback[pba->index_bg_a]*pvecback[pba->index_bg_rho_b]*pth->cross_idm_b*pth->n_coeff_idm_b/(m_b+pth->m_idm))
       *pow(T_diff_idm_b,(pth->n_index_idm_b+1.0)/2.0)*FHe
       *(3.e-4*pow(_c_,4.)/(8.*_PI_*_Mpc_over_m_*_G_*_eV_));
-    alpha = 2.*pth->m_idm/(pth->m_idm + m_b)*ptdw->R_idm_b; // approximately constant
+    alpha = 2.*pth->m_idm/(pth->m_idm + m_b)*ptdw->R_idm_b / pvecback[pba->index_bg_H]*(1.+z_ini); // approximately constant
   }
 
   /* This formula (assuming alpha,beta,epsilon=const) approximates the steady-state solution of the IDM temperature evolution equation */
