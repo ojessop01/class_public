@@ -888,7 +888,8 @@ int injection_rate_PBH_evaporation_mass_evolution(struct background * pba,
     pin->PBH_table_z[i_step] = loop_z;
     pin->PBH_table_mass[i_step] = current_mass;                                                     // [g]
     pin->PBH_table_F[i_step] = f;                                                                   // [-]
-    loop_z = exp(lnz_ini-dlnz*(i_step+1))-1.;
+    /* the last value must be exactly zero: with a rounding error, z=0 would be outside of the background table or of this one */
+    loop_z = (i_step+1 < pin->Nz_PBH-1) ? exp(lnz_ini-dlnz*(i_step+1))-1. : 0.;
 
   }
 
