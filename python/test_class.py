@@ -631,6 +631,29 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('N_star', {'N_star': 55.}),
+        ('ln_aH_ratio', {'ln_aH_ratio': 55.}),
+        ('auto', {'ln_aH_ratio': 'auto'}),
+    ])
+    @attr('test_scenario')
+    def test_inflation_stopping_at_phi_end(self, name, pivot):
+        """Check a potential for which inflation is still going on in phi_end, against slow-roll"""
+        # V = V0 (1 - phi/2) with phi_end = 0: N(phi) = 8 pi int V/V' dphi, epsilon = (V'/V)^2 / 16 pi and eta = 0
+        self.cosmo.set(dict({'output': 'tCl', 'modes': 's,t', 'Pk_ini_type': 'inflation_V_end', 'full_potential': 'polynomial', 'phi_end': 0.,
+                             'Vparam0': 1.e-12, 'Vparam1': -0.5e-12, 'Vparam2': 0., 'Vparam3': 0., 'Vparam4': 0.}, **pivot))
+        self.cosmo.compute(level=['primordial'])
+        phi_pivot = self.cosmo.pm.phi_pivot
+        epsilon = (0.5/(1.-0.5*phi_pivot))**2/(16.*np.pi)
+        self.assertLess(abs(self.cosmo.n_s()-(1.-6.*epsilon)), 1.e-3)
+        self.assertLess(abs(self.cosmo.get_current_derived_parameters(['r'])['r']/(16.*epsilon)-1.), 2.e-2)
+        N = 8.*np.pi*(-2.*phi_pivot+0.5*phi_pivot**2)
+        if name == 'N_star':
+            self.assertLess(abs(N/55.-1.), 1.e-2)
+        elif name == 'ln_aH_ratio':
+            # aH = a sqrt(8 pi V/3)
+            self.assertLess(abs((N-0.5*np.log(1.-0.5*phi_pivot))/55.-1.), 1.e-2)
+
     def has_incompatible_input(self):
 
         should_fail = False

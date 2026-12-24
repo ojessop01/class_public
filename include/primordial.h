@@ -505,6 +505,12 @@ extern "C" {
                                        double * epsilon
                                        );
 
+  int primordial_inflation_get_target(
+                                      struct primordial * ppm,
+                                      double aH_end,
+                                      double * target
+                                      );
+
   int primordial_inflation_find_phi_pivot(
                                           struct primordial * ppm,
                                           struct precision * ppr,

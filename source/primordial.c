@@ -2557,6 +2557,66 @@ int primordial_inflation_get_epsilon(
 }
 
 /**
+ * Routine returning the amount of inflation requested between phi_pivot and the end of inflation.
+ *
+ * @param ppm       Input: pointer to primordial structure
+ * @param aH_end    Input: value of aH at the end of inflation (only used for ln_aH_ratio_auto)
+ * @param target    Output: ln(aH_end/aH_pivot) or ln(a_end/a_pivot), depending on ppm->phi_pivot_method
+ * @return the error status
+ */
+
+int primordial_inflation_get_target(
+                                    struct primordial * ppm,
+                                    double aH_end,
+                                    double * target
+                                    ) {
+
+  double rho_end;
+  double h;
+  double H0;
+  double rho_c0;
+  double sigma_B;
+  double Omega_g0;
+  double Omega_r0;
+
+  switch (ppm->phi_pivot_method) {
+
+  case ln_aH_ratio_auto:
+
+    /* get the target value of ln_aH_ratio */
+
+    rho_end = 2./8./_PI_*pow(aH_end,2);
+    rho_end = 8*_PI_/3.*rho_end/(_G_*_h_P_/pow(_c_,3))*pow(_Mpc_over_m_,2);
+    h = 0.7;
+    H0 = h * 1.e5 / _c_;
+    rho_c0 = pow(H0,2);
+
+    sigma_B = 2. * pow(_PI_,5) * pow(_k_B_,4) / 15. / pow(_h_P_,3) / pow(_c_,2);
+    Omega_g0 = (4.*sigma_B/_c_*pow(2.726,4.)) / (3.*_c_*_c_*1.e10*h*h/_Mpc_over_m_/_Mpc_over_m_/8./_PI_/_G_);
+    Omega_r0 = 3.044*7./8.*pow(4./11.,4./3.)*Omega_g0;
+
+    *target = log(H0/0.05*pow(Omega_r0,0.5)*pow(2./100.,1./12.)*pow(rho_end/rho_c0,0.25));
+
+    //fprintf(stderr,"auto: log(aH_end/aH_*)=%e\n",*target);
+    break;
+
+  case ln_aH_ratio:
+
+    *target = ppm->phi_pivot_target;
+    //fprintf(stderr,"fixed: log(aH_end/aH_*)=%e\n",*target);
+    break;
+
+  case N_star:
+
+    *target = ppm->phi_pivot_target;
+    //fprintf(stderr,"fixed: log(a_end/a_*)=%e\n",*target);
+    break;
+  }
+
+  return _SUCCESS_;
+}
+
+/**
  * Routine searching phi_pivot when a given amount of inflation is requested.
  *
  * @param ppm       Input/output: pointer to primordial structure
@@ -2585,14 +2645,6 @@ int primordial_inflation_find_phi_pivot(
   double a_ratio_after_small_epsilon=0.;
   double target=0.;
   double a_pivot,aH_pivot;
-
-  double rho_end;
-  double h;
-  double H0;
-  double rho_c0;
-  double sigma_B;
-  double Omega_g0;
-  double Omega_r0;
 
   /** - check whether in vicinity of phi_end, inflation is still ongoing */
 
@@ -2668,39 +2720,11 @@ int primordial_inflation_find_phi_pivot(
     aH_ratio_after_small_epsilon = dy[ppm->index_in_a]/y[ppm->index_in_a]/H_small_epsilon;
     a_ratio_after_small_epsilon = y[ppm->index_in_a];
 
-    switch (ppm->phi_pivot_method) {
-
-    case ln_aH_ratio_auto:
-
-      /* get the target value of ln_aH_ratio */
-
-      rho_end = 2./8./_PI_*pow(dy[ppm->index_in_a]/y[ppm->index_in_a],2);
-      rho_end = 8*_PI_/3.*rho_end/(_G_*_h_P_/pow(_c_,3))*pow(_Mpc_over_m_,2);
-      h = 0.7;
-      H0 = h * 1.e5 / _c_;
-      rho_c0 = pow(H0,2);
-
-      sigma_B = 2. * pow(_PI_,5) * pow(_k_B_,4) / 15. / pow(_h_P_,3) / pow(_c_,2);
-      Omega_g0 = (4.*sigma_B/_c_*pow(2.726,4.)) / (3.*_c_*_c_*1.e10*h*h/_Mpc_over_m_/_Mpc_over_m_/8./_PI_/_G_);
-      Omega_r0 = 3.044*7./8.*pow(4./11.,4./3.)*Omega_g0;
-
-      target = log(H0/0.05*pow(Omega_r0,0.5)*pow(2./100.,1./12.)*pow(rho_end/rho_c0,0.25));
-
-      //fprintf(stderr,"auto: log(aH_end/aH_*)=%e\n",target);
-      break;
-
-    case ln_aH_ratio:
-
-      target = ppm->phi_pivot_target;
-      //fprintf(stderr,"fixed: log(aH_end/aH_*)=%e\n",target);
-      break;
-
-    case N_star:
-
-      target = ppm->phi_pivot_target;
-      //fprintf(stderr,"fixed: log(a_end/a_*)=%e\n",target);
-      break;
-    }
+    class_call(primordial_inflation_get_target(ppm,
+                                               dy[ppm->index_in_a]/y[ppm->index_in_a],
+                                               &target),
+               ppm->error_message,
+               ppm->error_message);
 
     /** - --> by starting from phi_small_epsilon and integrating an approximate
         solution backward in time, try to estimate roughly a value close
@@ -2892,6 +2916,16 @@ int primordial_inflation_find_phi_pivot(
                                                    dy,
                                                    &H_small_epsilon,
                                                    &dphidt_small_epsilon),
+               ppm->error_message,
+               ppm->error_message);
+
+    /** - --> inflation stops in phi_end: there is no more inflation after that point, where we set a=1 */
+    aH_ratio_after_small_epsilon = 1.;
+    a_ratio_after_small_epsilon = 1.;
+
+    class_call(primordial_inflation_get_target(ppm,
+                                               H_small_epsilon,
+                                               &target),
                ppm->error_message,
                ppm->error_message);
 
