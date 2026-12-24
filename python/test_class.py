@@ -631,6 +631,17 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_hmcode_with_correlated_ic(self):
+        """Check that HMcode does not depend on P_k_max (and thus on the extrapolation of P(k)) when the initial conditions are correlated"""
+        settings = {'output': 'mPk', 'non_linear': 'hmcode', 'ic': 'ad,cdi', 'f_cdi': 3., 'n_cdi': 1.5, 'c_ad_cdi': 0.9}
+        self.cosmo.set(dict(settings, **{'P_k_max_1/Mpc': 5.}))
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, **{'P_k_max_1/Mpc': 50.}))
+        self.cosmo_newt.compute()
+        for k in [0.1, 1.]:
+            self.assertLess(abs(self.cosmo.pk(k, 0.)/self.cosmo_newt.pk(k, 0.)-1.), 1.e-4)
+
     def has_incompatible_input(self):
 
         should_fail = False
