@@ -631,6 +631,20 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_inflation_auto_pivot(self):
+        """Check that ln_aH_ratio = auto does not depend on the intermediate step at primordial_inflation_small_epsilon"""
+        settings = {'output': 'tCl', 'modes': 's,t', 'Pk_ini_type': 'inflation_V_end', 'full_potential': 'polynomial', 'phi_end': 0.,
+                    'Vparam0': 0., 'Vparam1': 0., 'Vparam2': 1.e-12, 'Vparam3': 0., 'Vparam4': 0., 'ln_aH_ratio': 'auto'}
+        self.cosmo.set(dict(settings, primordial_inflation_small_epsilon=0.1))
+        self.cosmo.compute(level=['primordial'])
+        self.cosmo_newt.set(dict(settings, primordial_inflation_small_epsilon=0.03))
+        self.cosmo_newt.compute(level=['primordial'])
+        parameters = self.cosmo.get_current_derived_parameters(['A_s', 'n_s', 'r'])
+        parameters_check = self.cosmo_newt.get_current_derived_parameters(['A_s', 'n_s', 'r'])
+        for name in parameters:
+            self.assertLess(abs(parameters[name]/parameters_check[name]-1.), 1.e-3)
+
     def has_incompatible_input(self):
 
         should_fail = False
