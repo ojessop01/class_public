@@ -631,6 +631,16 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_annihilation_efficiency_units(self):
+        """Check that an annihilation efficiency in m^3/s/kg instead of m^3/s/J is rejected as an input error"""
+        # Close to the CMB bounds, in m^3/s/J
+        self.cosmo.set({'DM_annihilation_efficiency': 2.e-24})
+        self.cosmo.compute(level=['thermodynamics'])
+        # The same, in m^3/s/kg
+        self.cosmo_newt.set({'DM_annihilation_efficiency': 2.e-7})
+        self.assertRaises(CosmoSevereError, self.cosmo_newt.compute, level=['thermodynamics'])
+
     def has_incompatible_input(self):
 
         should_fail = False

@@ -3528,9 +3528,9 @@ int input_read_parameters_injection(struct file_content * pfc,
   class_test(pin->DM_annihilation_efficiency<0,
              errmsg,
              "annihilation efficiency cannot be negative");
-  class_test(pin->DM_annihilation_efficiency>1.e-4,
+  class_test(pin->DM_annihilation_efficiency>1.e-4/_c_/_c_,
              errmsg,
-             "annihilation parameter suspiciously large (%e, while typical bounds are in the range of 1e-7 to 1e-6)",pin->DM_annihilation_efficiency);
+             "annihilation parameter suspiciously large (%e m^3/s/J, while typical bounds are in the range of 1e-24 to 1e-23 m^3/s/J, that is, 1e-7 to 1e-6 m^3/s/kg)",pin->DM_annihilation_efficiency);
   class_test(pin->DM_annihilation_mass<0. || pin->DM_annihilation_cross_section <0,
              errmsg,
              "Both mass and cross section for your dark matter particle must be positive.");
