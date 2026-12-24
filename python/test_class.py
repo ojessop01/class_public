@@ -631,6 +631,18 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('cdi', 'cdi'),
+        ('bi', 'bi'),
+        ('nid', 'nid'),
+        ('niv', 'niv'),
+    ])
+    @attr('test_scenario')
+    def test_isocurvature_with_idm_is_rejected(self, name, ic):
+        """Check that isocurvature modes, for which the initial conditions of interacting dark matter are not coded, are rejected in its presence"""
+        self.cosmo.set({'output': 'mPk', 'ic': ic, 'f_idm': 0.5, 'm_idm': 1.e9, 'cross_idm_b': 1.e-42, 'n_index_idm_b': -4})
+        self.assertRaises(CosmoComputationError, self.cosmo.compute)
+
     def has_incompatible_input(self):
 
         should_fail = False
