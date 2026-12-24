@@ -6230,6 +6230,8 @@ int input_default_params(struct background *pba,
    * Deafult to input_read_parameters_heating
    */
   pth->has_exotic_injection = _FALSE_;
+  /* the table of exotic injection is empty unless injection_init() computes it */
+  pin->z_size = 0;
 
   /** 1) DM annihilation */
   /** 1.a) Energy fraction absorbed by the gas */
@@ -6487,6 +6489,8 @@ int input_default_params(struct background *pba,
 
   /** 2) Only exotic species? */
   psd->include_only_exotic = _FALSE_;
+  /* the table of non-injected heating is empty unless distortions_init() computes it */
+  psd->ni.z_size = 0;
 
   /** 3) Include g distortion in total calculation? */
   psd->include_g_distortion = _FALSE_;

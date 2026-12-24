@@ -1527,7 +1527,7 @@ int output_heating(struct injection* pin, struct noninjection* pni, struct outpu
     number_of_titles_noninjection = get_number_of_titles(titles_noninjection);
 
     /* Data array */
-    size_data_noninjection = number_of_titles_noninjection*pin->z_size;
+    size_data_noninjection = number_of_titles_noninjection*pni->z_size;
     class_alloc(data_noninjection,
                 sizeof(double)*size_data_noninjection,
                 pop->error_message);
