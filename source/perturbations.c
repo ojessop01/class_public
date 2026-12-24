@@ -9006,7 +9006,7 @@ int perturbations_sources(
       }
 
       _set_source_(ppt->index_tp_delta_tot) = ppw->delta_rho/rho_tot
-        + 3*a_prime_over_a*(1+pvecback[pba->index_bg_p_tot]/pvecback[pba->index_bg_rho_tot])*theta_over_k2;
+        + 3*a_prime_over_a*(pvecback[pba->index_bg_rho_tot]+pvecback[pba->index_bg_p_tot])/rho_tot*theta_over_k2; // N-body gauge correction
     }
 
     /* delta_g */
@@ -9051,14 +9051,14 @@ int perturbations_sources(
         delta_rho_scf =  1./3.*
           (1./a2*ppw->pvecback[pba->index_bg_phi_prime_scf]*y[ppw->pv->index_pt_phi_prime_scf]
            + ppw->pvecback[pba->index_bg_dV_scf]*y[ppw->pv->index_pt_phi_scf])
-          + 3.*a_prime_over_a*(1.+pvecback[pba->index_bg_p_scf]/pvecback[pba->index_bg_rho_scf])*theta_over_k2; // N-body gauge correction
+          + 3.*a_prime_over_a*(pvecback[pba->index_bg_rho_scf]+pvecback[pba->index_bg_p_scf])*theta_over_k2; // N-body gauge correction
       }
       else{
         delta_rho_scf =  1./3.*
           (1./a2*ppw->pvecback[pba->index_bg_phi_prime_scf]*y[ppw->pv->index_pt_phi_prime_scf]
            + ppw->pvecback[pba->index_bg_dV_scf]*y[ppw->pv->index_pt_phi_scf]
            - 1./a2*pow(ppw->pvecback[pba->index_bg_phi_prime_scf],2)*ppw->pvecmetric[ppw->index_mt_psi])
-          + 3.*a_prime_over_a*(1.+pvecback[pba->index_bg_p_scf]/pvecback[pba->index_bg_rho_scf])*theta_over_k2; // N-body gauge correction
+          + 3.*a_prime_over_a*(pvecback[pba->index_bg_rho_scf]+pvecback[pba->index_bg_p_scf])*theta_over_k2; // N-body gauge correction
       }
       _set_source_(ppt->index_tp_delta_scf) = delta_rho_scf/pvecback[pba->index_bg_rho_scf];
     }
@@ -9067,7 +9067,7 @@ int perturbations_sources(
     if (ppt->has_source_delta_dr == _TRUE_) {
       f_dr = pow(a2/pba->H0,2)*pvecback[pba->index_bg_rho_dr];
       _set_source_(ppt->index_tp_delta_dr) = y[ppw->pv->index_pt_F0_dr]/f_dr
-        + 4.*a_prime_over_a*theta_over_k2; // N-body gauge correction
+        + (4.*a_prime_over_a-a*pba->Gamma_dcdm*pvecback[pba->index_bg_rho_dcdm]/pvecback[pba->index_bg_rho_dr])*theta_over_k2; // N-body gauge correction
     }
 
     /* delta_ur */
