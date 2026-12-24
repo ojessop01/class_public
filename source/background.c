@@ -2699,6 +2699,9 @@ int background_derivs(
   if (pba->has_idm == _TRUE_){
     rho_M += pvecback[pba->index_bg_rho_idm];
   }
+  if (pba->has_dcdm == _TRUE_) {
+    rho_M += pvecback[pba->index_bg_rho_dcdm];
+  }
 
   dy[pba->index_bi_D] = y[pba->index_bi_D_prime]/a/H;
   dy[pba->index_bi_D_prime] = -y[pba->index_bi_D_prime] + 1.5*a*rho_M*y[pba->index_bi_D]/H;
