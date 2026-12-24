@@ -631,6 +631,28 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('axion', 1., 0.),
+        ('curvaton', None, -1.),
+    ])
+    @attr('test_scenario')
+    def test_special_iso(self, name, n_cdi, c_ad_cdi):
+        """Check that special_iso is read, and is equivalent to the same mixture of initial conditions entered as n_cdi and c_ad_cdi"""
+        n_s = 0.96
+        if n_cdi is None:
+            n_cdi = n_s
+        k1, k2, k_pivot = 0.002, 0.1, 0.05
+        prr1, pii1 = 2.3e-9, 1.e-10
+        settings = {'output': 'tCl', 'ic': 'ad,cdi', 'k_pivot': k_pivot, 'l_max_scalars': 500}
+        self.cosmo.set(dict(settings, **{'Pk_ini_type': 'two_scales', 'special_iso': name, 'k1': k1, 'k2': k2,
+                                         'P_{RR}^1': prr1, 'P_{RR}^2': prr1*(k2/k1)**(n_s-1.),
+                                         'P_{II}^1': pii1, 'P_{II}^2': pii1, 'P_{RI}^1': -1.e-13, '|P_{RI}^2|': 1.e-13}))
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, A_s=prr1*(k_pivot/k1)**(n_s-1.), n_s=n_s, c_ad_cdi=c_ad_cdi, n_cdi=n_cdi,
+                                 f_cdi=np.sqrt(pii1/prr1)*(k_pivot/k1)**(0.5*(n_cdi-n_s))))
+        self.cosmo_newt.compute()
+        self.assertLess(np.max(np.abs(self.cosmo.raw_cl()['tt'][2:]/self.cosmo_newt.raw_cl()['tt'][2:]-1.)), 1.e-6)
+
     def has_incompatible_input(self):
 
         should_fail = False

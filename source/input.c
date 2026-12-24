@@ -4692,9 +4692,16 @@ int input_read_parameters_primordial(struct file_content * pfc,
 
         /** 1.f.4) Uncorrelated or anti-correlated? */
         /* Read */
-        class_call(parser_read_string(pfc,"special iso",&string1,&flag1,errmsg),
+        class_call(parser_read_string(pfc,"special_iso",&string1,&flag1,errmsg),
                    errmsg,
                    errmsg);
+        /* Compatibility code BEGIN */
+        if (flag1 == _FALSE_){
+          class_call(parser_read_string(pfc,"special iso",&string1,&flag1,errmsg),
+                     errmsg,
+                     errmsg);
+        }
+        /* Compatibility code END */
         /* Complete set of parameters */
         if ((flag1 == _TRUE_) && (strstr(string1,"axion") != NULL)){    // Axion case, only one iso parameter: piir1
           n_iso = 1.;
