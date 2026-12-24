@@ -1239,7 +1239,7 @@ int lensing_indices(
 
   if (index_l < phr->l_size_max) index_l++; /* one more point in order to be able to interpolate till ple->l_lensed_max */
 
-  ple->l_size = index_l+1;
+  ple->l_size = MIN(index_l+1,phr->l_size_max); /* there may be only one value of l (or none) above ple->l_lensed_max */
 
   class_alloc(ple->l,ple->l_size*sizeof(double),ple->error_message);
 

@@ -631,6 +631,23 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('delta_l_max_0', 0),
+        ('delta_l_max_20', 20),
+    ])
+    @attr('test_scenario')
+    def test_lensing_with_small_delta_l_max(self, name, delta_l_max):
+        """Check the lensed C_l when at most one of the computed multipoles is above the largest lensed one"""
+        settings = {'output': 'tCl pCl lCl', 'lensing': 'yes', 'l_max_scalars': 1000}
+        self.cosmo.set(dict(settings, delta_l_max=delta_l_max))
+        self.cosmo.compute()
+        self.cosmo_newt.set(settings)
+        self.cosmo_newt.compute()
+        cl = self.cosmo.lensed_cl()
+        reference = self.cosmo_newt.lensed_cl()
+        self.assertTrue(np.all(np.isfinite(cl['tt'])))
+        self.assertLess(np.max(np.abs(cl['tt'][2:501]/reference['tt'][2:501]-1.)), COMPARE_CL_RELATIVE_ERROR)
+
     def has_incompatible_input(self):
 
         should_fail = False
