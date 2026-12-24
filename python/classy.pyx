@@ -3759,7 +3759,7 @@ cdef class Class:
             elif name == 'r_0002':
                 # at k_pivot = 0.002/Mpc
                 value = self.pm.r*(0.002/self.pm.k_pivot)**(
-                    self.pm.n_t-self.pm.n_s-1+0.5*self.pm.alpha_s*log(
+                    self.pm.n_t-self.pm.n_s+1+0.5*(self.pm.alpha_t-self.pm.alpha_s)*log(
                         0.002/self.pm.k_pivot))
             elif name == 'n_t':
                 value = self.pm.n_t

@@ -631,6 +631,16 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_tensor_to_scalar_ratio_at_0002(self):
+        """Check that r_0002 is the ratio of the tensor and scalar primordial spectra at k = 0.002/Mpc"""
+        self.cosmo.set({'output': 'tCl', 'modes': 's,t', 'n_s': 0.96, 'alpha_s': 0.01, 'r': 0.1, 'n_t': -0.02, 'alpha_t': -0.03})
+        self.cosmo.compute(level=['primordial'])
+        primordial = self.cosmo.get_primordial()
+        ln_ratio = np.log(primordial['P_tensor(k)']/primordial['P_scalar(k)'])
+        r_0002 = np.exp(np.interp(np.log(0.002), np.log(primordial['k [1/Mpc]']), ln_ratio))
+        self.assertLess(abs(self.cosmo.get_current_derived_parameters(['r_0002'])['r_0002']/r_0002-1.), 1.e-3)
+
     def has_incompatible_input(self):
 
         should_fail = False
