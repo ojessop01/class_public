@@ -168,7 +168,7 @@ int thermodynamics_at_z(
 
       /* Temperature and sound speed of idm (assuming T_idm ~ T_g at early times) */
       pvecthermo[pth->index_th_T_idm] = pba->T_cmb* (1+z);
-      pvecthermo[pth->index_th_c2_idm] = _k_B_ * pba->T_cmb*(1+z)/(pth->m_idm*_eV_)  * (1 - (1.+z)/3./pvecback[pba->index_bg_H]);
+      pvecthermo[pth->index_th_c2_idm] = _k_B_ * pba->T_cmb*(1+z)/(pth->m_idm*_eV_)  * 4./3.; // since T_idm scales like (1+z)
 
       /* For DM-g calculate at early times the optical depth parameters */
       if (pth->has_idm_g == _TRUE_) {
@@ -4726,6 +4726,11 @@ int thermodynamics_idm_quantities(struct background * pba,
     }
 
     /* Now conclude by computing the sound speed */
+    /* When T_idm is set to the temperature of the species it is coupled to, it scales like (1+z) */
+    if (ptw->has_ap_idmtca == _TRUE_ && ptdw->ap_current == ptdw->index_ap_idmtca) {
+      ptdw->T_idm_prime = - ptdw->T_idm / (1.+z);
+    }
+
     ptdw->c2_idm = _k_B_ /(pth->m_idm*_eV_)  * (ptdw->T_idm - (1.+z)/3. * ptdw->T_idm_prime);
   }
 

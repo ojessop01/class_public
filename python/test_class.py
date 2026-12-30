@@ -631,6 +631,22 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('idm_g', {'m_idm': 1.e6, 'u_idm_g': 1.e-4, 'n_index_idm_g': 0}),
+        ('idm_b', {'m_idm': 1.e9, 'cross_idm_b': 1.e-25, 'n_index_idm_b': 0}),
+    ])
+    @attr('test_scenario')
+    def test_idm_sound_speed_at_early_times(self, name, settings):
+        """Check that c_idm^2 = (k T/m) (1 - 1/3 dlnT/dlna) is 4/3 k T/m as long as interacting dark matter has the temperature of photons"""
+        self.cosmo.set(dict(settings, f_idm=1.))
+        self.cosmo.compute(level=['thermodynamics'])
+        thermodynamics = self.cosmo.get_thermodynamics()
+        z = thermodynamics['z']
+        coupled = z > 0.1*z[-1]
+        self.assertLess(np.max(np.abs(thermodynamics['T_idm [K]'][coupled]/self.cosmo.T_cmb()/(1.+z[coupled])-1.)), 1.e-3)
+        ratio = thermodynamics['c_idm^2']*settings['m_idm']/(8.617333262e-5*thermodynamics['T_idm [K]'])
+        self.assertLess(np.max(np.abs(ratio[coupled]-4./3.)), 1.e-2)
+
     def has_incompatible_input(self):
 
         should_fail = False
