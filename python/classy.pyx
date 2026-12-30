@@ -1841,6 +1841,10 @@ cdef class Class:
                 else:
                     pk[index_k, index_tau] = np.exp(self.fo.ln_pk_l[index_pk][index_tau * self.fo.k_size + index_k])
 
+        # P(k,z) is in Mpc**3, or (Mpc/h)**3 when h_units is True
+        if h_units:
+            pk *= self.ba.h**3
+
         return pk, k, z
 
     def get_transfer_and_k_and_z(self, output_format='class', h_units=False):
@@ -1976,7 +1980,7 @@ cdef class Class:
         Note that this function first gets P(k,z) and then corrects the output
         by the ratio of transfer functions [k^2(phi+psi)/d_m]^2.
         The optional argument nonlinear can be set to True for non-linear (default) or False for non-linear.
-        The optional argument h_units, set to False by default, can be set to True to have k in (h/Mpc).
+        The optional argument h_units, set to False by default, can be set to True to have k and the spectrum in (h/Mpc) instead of (1/Mpc).
         This function requires that the 'ouput' field contains at least one of 'mTk' or 'vTk'.
         The function returns a 2D grid of values for the Weyl potential.
 

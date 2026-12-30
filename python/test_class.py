@@ -631,6 +631,17 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_pk_in_h_units(self):
+        """Check the conversion of P(k,z) to (Mpc/h)^3, and of the Weyl spectrum to h/Mpc, with h_units"""
+        self.cosmo.set({'output': 'mPk mTk', 'extra_metric_transfer_functions': 'yes', 'P_k_max_h/Mpc': 1., 'z_max_pk': 1., 'h': 0.7})
+        self.cosmo.compute()
+        for function, power in [(self.cosmo.get_pk_and_k_and_z, 3), (self.cosmo.get_Weyl_pk_and_k_and_z, -1)]:
+            pk, k, z = function(nonlinear=False)
+            pk_h, k_h, z_h = function(nonlinear=False, h_units=True)
+            np.testing.assert_allclose(k_h, k/0.7, rtol=1.e-10)
+            np.testing.assert_allclose(pk_h, pk*0.7**power, rtol=1.e-10)
+
     def has_incompatible_input(self):
 
         should_fail = False
