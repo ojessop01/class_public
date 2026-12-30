@@ -631,6 +631,23 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_primordial_output(self):
+        """Check the primordial spectra returned with several scalar initial conditions, and without scalar modes"""
+        self.cosmo.set({'output': 'mPk'})
+        self.cosmo.compute(level=['primordial'])
+        adiabatic = self.cosmo.get_primordial()
+        self.cosmo_newt.set({'output': 'mPk', 'ic': 'ad,bi,cdi', 'f_cdi': 0.3, 'n_cdi': 1.5, 'c_ad_cdi': 0.5})
+        self.cosmo_newt.compute(level=['primordial'])
+        mixed = self.cosmo_newt.get_primordial()
+        for key in ['k [1/Mpc]', 'P_scalar(k)']:
+            np.testing.assert_allclose(mixed[key], adiabatic[key], rtol=1.e-10)
+        self.cosmo.struct_cleanup()
+        self.cosmo.empty()
+        self.cosmo.set({'output': 'tCl', 'modes': 't'})
+        self.cosmo.compute(level=['primordial'])
+        self.assertEqual(set(self.cosmo.get_primordial().keys()), set(['k [1/Mpc]', 'P_tensor(k)']))
+
     def has_incompatible_input(self):
 
         should_fail = False
