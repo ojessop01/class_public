@@ -631,6 +631,27 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_idm_with_tensors(self):
+        """Check that the tensor C_l with weakly interacting dark matter are those with cold dark matter"""
+        settings = {'output': 'tCl pCl', 'modes': 's,t', 'r': 0.1, 'l_max_scalars': 200, 'l_max_tensors': 200}
+        self.cosmo.set(settings)
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, f_idm=1., m_idm=1.e9, cross_idm_b=1.e-45, n_index_idm_b=-4))
+        self.cosmo_newt.compute()
+        self.assertLess(np.max(np.abs(self.cosmo_newt.raw_cl()['bb'][2:]/self.cosmo.raw_cl()['bb'][2:]-1.)), COMPARE_CL_RELATIVE_ERROR)
+
+    @attr('test_scenario')
+    def test_perturbed_recombination_with_tensors(self):
+        """Check that the evolution of tensor modes can be stored when recombination is perturbed"""
+        settings = {'output': 'tCl pCl', 'modes': 's,t', 'r': 0.1, 'l_max_scalars': 200, 'l_max_tensors': 200, 'k_output_values': '0.001,0.01', 'evolver': 1}
+        self.cosmo.set(settings)
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, perturbed_recombination='yes'))
+        self.cosmo_newt.compute()
+        for tensor, reference in zip(self.cosmo_newt.get_perturbations()['tensor'], self.cosmo.get_perturbations()['tensor']):
+            self.assertLess(abs(tensor['H (gw)'][-1]/reference['H (gw)'][-1]-1.), COMPARE_CL_RELATIVE_ERROR)
+
     def has_incompatible_input(self):
 
         should_fail = False
