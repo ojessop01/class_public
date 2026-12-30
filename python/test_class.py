@@ -631,6 +631,19 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_rsd_limber_approximation(self):
+        """Check the Limber approximation of the redshift-space distortion terms against the full line-of-sight integral"""
+        settings = {'output': 'nCl', 'number_count_contributions': 'rsd', 'l_max_lss': 300,
+                    'selection': 'gaussian', 'selection_mean': '2.', 'selection_width': '0.39',
+                    'selection_sampling_bessel': 4., 'k_max_tau0_over_l_max': 8., 'q_linstep': 0.15}
+        self.cosmo.set(dict(settings, l_switch_limber_for_nc_local_over_z=10.))
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, l_switch_limber_for_nc_local_over_z=1.e4))
+        self.cosmo_newt.compute()
+        limber, full = [cosmo.density_cl()['dd']['dens[1]-dens[1]'][300] for cosmo in (self.cosmo, self.cosmo_newt)]
+        self.assertLess(abs(limber/full-1.), 0.015)
+
     def has_incompatible_input(self):
 
         should_fail = False
