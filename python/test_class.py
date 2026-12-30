@@ -631,6 +631,24 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('lcdm', {}),
+        ('dcdm', {'omega_cdm': 0.02, 'omega_dcdmdr': 0.1, 'Gamma_dcdm': 50.}),
+        ('scf', {'Omega_scf': 0.1, 'attractor_ic_scf': 'yes', 'scf_parameters': '10., 0., 0., 0.'}),
+    ])
+    @attr('test_scenario')
+    def test_total_density_in_nbody_gauge(self, name, settings):
+        """Check that in the N-body gauge, the total density contrast is the average of the density contrasts of each species"""
+        self.cosmo.set(dict({'output': 'dTk', 'nbody_gauge_transfer_functions': 'yes', 'z_max_pk': 3., 'P_k_max_1/Mpc': 0.1}, **settings))
+        self.cosmo.compute()
+        background = self.cosmo.get_background()
+        for z in [0., 2.]:
+            transfer = self.cosmo.get_transfer(z)
+            rho = dict((species, np.interp(z, background['z'][::-1], background['(.)rho_'+species][::-1]))
+                       for species in ['g', 'b', 'cdm', 'ur', 'dcdm', 'dr', 'scf'] if 'd_'+species in transfer)
+            delta_tot = sum(rho[species]*transfer['d_'+species] for species in rho)/sum(rho.values())
+            np.testing.assert_allclose(transfer['d_tot'], delta_tot, rtol=1.e-5)
+
     def has_incompatible_input(self):
 
         should_fail = False
