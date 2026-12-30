@@ -593,6 +593,7 @@ int background_functions(
     pvecback[pba->index_bg_rho_idr] = pba->Omega0_idr * pow(pba->H0,2) / pow(a,4);
     rho_tot += pvecback[pba->index_bg_rho_idr];
     p_tot += (1./3.) * pvecback[pba->index_bg_rho_idr];
+    dp_dloga += -(4./3.) * pvecback[pba->index_bg_rho_idr];
     rho_r += pvecback[pba->index_bg_rho_idr];
   }
 
@@ -618,6 +619,11 @@ int background_functions(
     pvecback[pba->index_bg_p_prime_scf] = pvecback[pba->index_bg_phi_prime_scf]*
       (-pvecback[pba->index_bg_phi_prime_scf]*pvecback[pba->index_bg_H]/a-2./3.*pvecback[pba->index_bg_dV_scf]);
     pvecback[pba->index_bg_p_tot_prime] += pvecback[pba->index_bg_p_prime_scf];
+  }
+  if ((pba->has_dcdm == _TRUE_) && (pba->has_dr == _TRUE_)) {
+    /** The decay of dcdm into dr also depends on a_prime_over_a: only the dilution of dr was
+        added to dp_dloga, add the source term (1/3) a Gamma rho_dcdm here: */
+    pvecback[pba->index_bg_p_tot_prime] += (1./3.) * a*pba->Gamma_dcdm*pvecback[pba->index_bg_rho_dcdm];
   }
 
   /** - compute critical density */

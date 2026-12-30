@@ -631,6 +631,25 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('lcdm', {}),
+        ('idr', {'N_ur': 0., 'N_idr': 3.044, 'idr_nature': 'free_streaming'}),
+        ('dcdm', {'omega_cdm': 0.02, 'omega_dcdmdr': 0.1, 'Gamma_dcdm': 50.}),
+    ])
+    @attr('test_scenario')
+    def test_derivative_of_total_pressure(self, name, settings):
+        """Check that p_tot_prime is the derivative of p_tot with respect to conformal time"""
+        self.cosmo.set(settings)
+        self.cosmo.compute(level=['background'])
+        background = self.cosmo.get_background()
+        a = 1./(1.+background['z'])
+        p_tot, p_tot_prime = background['(.)p_tot'], background['(.)p_tot_prime']
+        # a^4 p_tot varies slowly, contrary to p_tot
+        derivative = a*background['H [1/Mpc]']*(np.gradient(a**4*p_tot, np.log(a))/a**4-4.*p_tot)
+        # Before the pressure of Lambda matters: later, p_tot goes through zero
+        before_lambda = (a > 1.e-6) & (a < 0.03)
+        self.assertLess(np.max(np.abs(p_tot_prime[before_lambda]/derivative[before_lambda]-1.)), 1.e-3)
+
     def has_incompatible_input(self):
 
         should_fail = False
