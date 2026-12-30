@@ -3074,12 +3074,12 @@ cdef class Pm:
     def primordial_spectrum_at_k(self, int index_md, linear_or_logarithmic mode, double k):
         self._check()
 
-        cdef double pk
+        cdef np.ndarray[DTYPE_t, ndim=1, mode='c'] array_pk = np.zeros((self._internal_struct.ic_ic_size[index_md]), 'float64')
 
-        if primordial_spectrum_at_k(&self._internal_struct, index_md, mode, k, &pk)==_FAILURE_:
+        if primordial_spectrum_at_k(&self._internal_struct, index_md, mode, k, <double *> array_pk.data)==_FAILURE_:
             raise CosmoSevereError(self._internal_struct.error_message)
 
-        return pk
+        return array_pk
 
 
     def primordial_output_titles(self):

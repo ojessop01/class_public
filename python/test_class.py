@@ -631,6 +631,15 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_primordial_spectrum_with_several_initial_conditions(self):
+        """Check that the wrapped function primordial_spectrum_at_k() returns the spectra of all pairs of initial conditions"""
+        self.cosmo.set({'output': 'tCl', 'ic': 'ad,cdi', 'f_cdi': 0.5, 'A_s': 2.1e-9})
+        self.cosmo.compute(level=['primordial'])
+        pm = self.cosmo.pm
+        # auto-correlation of adiabatic, cross-correlation (zero by default), auto-correlation of CDI
+        np.testing.assert_allclose(pm.primordial_spectrum_at_k(0, pm.linear, pm.k_pivot), [2.1e-9, 0., 0.5**2*2.1e-9], rtol=1.e-6)
+
     def has_incompatible_input(self):
 
         should_fail = False
