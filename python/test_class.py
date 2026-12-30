@@ -631,6 +631,19 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_get_sources_after_nbody_gauge(self):
+        """Check that get_sources() still works, and returns the same sources, after using the same instance with N-body gauge transfer functions"""
+        settings = {'output': 'mTk', 'P_k_max_1/Mpc': 0.1}
+        self.cosmo.set(settings)
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, nbody_gauge_transfer_functions='yes'))
+        self.cosmo_newt.compute()
+        self.assertIn('k2gamma_Nb', self.cosmo_newt.get_sources()[0])
+        self.cosmo_newt.set(nbody_gauge_transfer_functions='no')
+        self.cosmo_newt.compute()
+        self.assertEqual(list(self.cosmo_newt.get_sources()[0]), list(self.cosmo.get_sources()[0]))
+
     def has_incompatible_input(self):
 
         should_fail = False
