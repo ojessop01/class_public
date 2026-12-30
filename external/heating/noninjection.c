@@ -52,6 +52,8 @@ int noninjection_init(struct precision* ppr,
   int index_k,index_z;
   int last_index_back, last_index_thermo, last_index_coarse = 0;
   double *pvecback, *pvecthermo;
+  double *pk_primordial_ic;
+  int index_ic1_ic2;
   double R, dkappa;
   double dEdt;
   double z_wkb;
@@ -110,7 +112,16 @@ int noninjection_init(struct precision* ppr,
               pni->k_size*sizeof(double),
               pni->error_message);
 
-  /** - Import primordial spectrum */
+  /** - Import primordial spectrum. With several initial conditions, primordial_spectrum_at_k()
+      returns one spectrum for each pair of them; the formula of noninjection_rate_acoustic_diss()
+      applies to the adiabatic one. */
+  class_alloc(pk_primordial_ic,
+              ppm->ic_ic_size[ppt->index_md_scalars]*sizeof(double),
+              pni->error_message);
+  index_ic1_ic2 = 0;
+  if (ppt->has_ad == _TRUE_) {
+    index_ic1_ic2 = index_symmetric_matrix(ppt->index_ic_ad,ppt->index_ic_ad,ppm->ic_size[ppt->index_md_scalars]);
+  }
   for (index_k=0; index_k<pni->k_size; index_k++) {
     pni->k[index_k] = exp(log(pni->k_min)+(log(pni->k_max)-log(pni->k_min))/(pni->k_size)*index_k);
 
@@ -118,10 +129,12 @@ int noninjection_init(struct precision* ppr,
                                         ppt->index_md_scalars,
                                         linear,
                                         pni->k[index_k],
-                                        &pni->pk_primordial_k[index_k]),
+                                        pk_primordial_ic),
                ppm->error_message,
                pni->error_message);
+    pni->pk_primordial_k[index_k] = pk_primordial_ic[index_ic1_ic2];
   }
+  free(pk_primordial_ic);
 
   /** - Prepare wavenumber integration */
   class_call(array_trapezoidal_weights(pni->k,

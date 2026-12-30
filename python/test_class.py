@@ -631,6 +631,20 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_distortions_with_several_ic(self):
+        """Check that uncorrelated isocurvature modes do not change the spectral distortions sourced by the dissipation of the adiabatic mode"""
+        settings = {'output': 'tCl sd', 'l_max_scalars': 100}
+        self.cosmo.set(settings)
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, ic='ad,bi,cdi,nid,niv'))
+        self.cosmo_newt.compute()
+        names = ['y_sd', 'mu_sd']
+        adiabatic = self.cosmo.get_current_derived_parameters(names)
+        mixed = self.cosmo_newt.get_current_derived_parameters(names)
+        for name in names:
+            self.assertLess(abs(mixed[name]/adiabatic[name]-1.), 1.e-10)
+
     def has_incompatible_input(self):
 
         should_fail = False
