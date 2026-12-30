@@ -2674,7 +2674,8 @@ int primordial_inflation_find_phi_pivot(
 
       /* get the target value of ln_aH_ratio */
 
-      rho_end = 2./8./_PI_*pow(dy[ppm->index_in_a]/y[ppm->index_in_a],2);
+      /* V at the end of inflation, 2/(8 pi) H^2 when epsilon=1; H = aH/a, because here a is not one (it was one in phi_small_epsilon) */
+      rho_end = 2./8./_PI_*pow(dy[ppm->index_in_a]/y[ppm->index_in_a]/y[ppm->index_in_a],2);
       rho_end = 8*_PI_/3.*rho_end/(_G_*_h_P_/pow(_c_,3))*pow(_Mpc_over_m_,2);
       h = 0.7;
       H0 = h * 1.e5 / _c_;
