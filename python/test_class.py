@@ -631,6 +631,19 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_hmcode_baryonic_feedback_with_idm(self):
+        """Check that HMcode with baryonic feedback counts interacting dark matter as cold dark matter in the halos"""
+        settings = {'output': 'mPk', 'non_linear': 'hmcode', 'hmcode_version': '2020_baryonic_feedback',
+                    'P_k_max_1/Mpc': 10., 'omega_cdm': 0.12}
+        self.cosmo.set(settings)
+        self.cosmo.compute()
+        # interaction too weak to have an impact on these scales
+        self.cosmo_newt.set(dict(settings, f_idm=1., m_idm=1.e9, cross_idm_b=1.e-42, n_index_idm_b=-4))
+        self.cosmo_newt.compute()
+        for k in [0.1, 1., 5.]:
+            self.assertLess(abs(self.cosmo_newt.pk(k, 0.)/self.cosmo.pk(k, 0.)-1.), 1.e-2)
+
     def has_incompatible_input(self):
 
         should_fail = False
