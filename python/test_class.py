@@ -631,6 +631,17 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([(3,), (4,)])
+    @attr('test_scenario')
+    def test_high_order_lensing_without_polarisation(self, order):
+        """Check that high-order lensing works without polarisation, with the same lensed temperature spectrum as with it"""
+        settings = {'lensing': 'yes', 'l_max_scalars': 600, 'lensing_C2_order': order}
+        self.cosmo.set(dict(settings, output='tCl lCl'))
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, output='tCl pCl lCl'))
+        self.cosmo_newt.compute()
+        np.testing.assert_allclose(self.cosmo.lensed_cl(600)['tt'], self.cosmo_newt.lensed_cl(600)['tt'], rtol=1.e-6)
+
     def has_incompatible_input(self):
 
         should_fail = False
