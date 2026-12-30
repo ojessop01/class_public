@@ -631,6 +631,19 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_rsd_only_with_ncdm(self):
+        """Check that the redshift-space distortion term of the number counts can be computed alone in presence of massive neutrinos"""
+        settings = {'output': 'nCl', 'number_count_contributions': 'rsd', 'N_ur': 2.0328, 'N_ncdm': 1, 'm_ncdm': 0.06, 'selection_mean': 1., 'selection_width': 0.1, 'l_max_lss': 50}
+        self.cosmo.set(settings)
+        self.cosmo.compute()
+        # Same C_l when the matter density source is also computed
+        self.cosmo_newt.set(dict(settings, **{'output': 'nCl mPk', 'P_k_max_1/Mpc': 0.1}))
+        self.cosmo_newt.compute()
+        cl, reference = self.cosmo.density_cl(50)['dd'], self.cosmo_newt.density_cl(50)['dd']
+        for key in reference:
+            np.testing.assert_allclose(cl[key][2:], reference[key][2:], rtol=COMPARE_CL_RELATIVE_ERROR)
+
     def has_incompatible_input(self):
 
         should_fail = False
