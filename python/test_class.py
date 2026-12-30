@@ -631,6 +631,15 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_pbh_evaporation_initial_redshift(self):
+        """Check that the evaporation of primordial black holes can be followed until z = 0 for any initial redshift, whatever the rounding errors"""
+        for thermo_z_initial in np.linspace(3.e6, 9.e6, 25):
+            self.cosmo.set({'PBH_evaporation_fraction': 1.e-9, 'PBH_evaporation_mass': 1.e15, 'thermo_z_initial': thermo_z_initial})
+            self.cosmo.compute(level=['thermodynamics'])
+            self.cosmo.struct_cleanup()
+            self.cosmo.empty()
+
     def has_incompatible_input(self):
 
         should_fail = False
