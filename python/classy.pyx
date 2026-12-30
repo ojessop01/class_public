@@ -4291,7 +4291,7 @@ cdef class Class:
         if self.pt.has_source_H_T_Nb_prime:
             indices.append(self.pt.index_tp_H_T_Nb_prime)
             names.append("H_T_Nb_prime")
-        if self.pt.index_tp_k2gamma_Nb:
+        if self.pt.has_source_k2gamma_Nb:
             indices.append(self.pt.index_tp_k2gamma_Nb)
             names.append("k2gamma_Nb")
         if self.pt.has_source_h:
