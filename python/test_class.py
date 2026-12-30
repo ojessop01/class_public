@@ -631,6 +631,26 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_k_output_values_with_several_ic(self):
+        """Check that with several initial conditions, the perturbations at k_output_values are those of each one, in the same order"""
+        # Few wavenumbers, such that the initial conditions overlap in time when there are several threads
+        settings = {'output': 'mTk', 'P_k_max_1/Mpc': 0.1, 'k_per_decade_for_pk': 1, 'k_per_decade_for_bao': 1, 'k_output_values': '0.001,0.01,0.1'}
+        initial_conditions = ['ad', 'bi', 'cdi', 'nid', 'niv']
+        separate = []
+        for ic in initial_conditions:
+            self.cosmo_newt.set(dict(settings, ic=ic))
+            self.cosmo_newt.compute()
+            separate.append(self.cosmo_newt.get_perturbations()['scalar'])
+            self.cosmo_newt.struct_cleanup()
+            self.cosmo_newt.empty()
+        self.cosmo.set(dict(settings, ic=','.join(initial_conditions)))
+        self.cosmo.compute()
+        together = self.cosmo.get_perturbations()['scalar']
+        for index_k in range(3):
+            for key in ['tau [Mpc]', 'delta_g', 'delta_cdm']:
+                np.testing.assert_allclose(together[index_k][key], np.concatenate([perturbations[index_k][key] for perturbations in separate]), rtol=1.e-6)
+
     def has_incompatible_input(self):
 
         should_fail = False
