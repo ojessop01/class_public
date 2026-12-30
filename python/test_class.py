@@ -631,6 +631,17 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_tensor_cls_in_closed_universe(self):
+        """Check that in a closed universe the tensor C_l's do not depend on whether scalar modes are also computed"""
+        settings = {'output': 'pCl', 'Omega_k': -0.2, 'r': 1., 'l_max_tensors': 100}
+        self.cosmo.set(dict(settings, modes='t'))
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, modes='s,t', l_max_scalars=100))
+        self.cosmo_newt.compute()
+        for l in range(2, 11):
+            self.assertLess(abs(self.cosmo_newt.raw_cl()['bb'][l]/self.cosmo.raw_cl()['bb'][l]-1.), 1.e-3)
+
     def has_incompatible_input(self):
 
         should_fail = False
