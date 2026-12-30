@@ -1464,7 +1464,7 @@ int harmonic_compute_cl(
         num_k = ptr->q_size_limber;
         index_spline = 0;
         q_min = ptr->q_limber[0];
-        k_min = ptr->k_limber[0][0];
+        k_min = ptr->k_limber[index_md][0];
       }
       else{
         integrand = cl_integrand;
@@ -1472,7 +1472,7 @@ int harmonic_compute_cl(
         num_k = ptr->q_size;
         index_spline = index_q_spline;
         q_min = ptr->q[0];
-        k_min = ptr->k[0][0];
+        k_min = ptr->k[index_md][0];
       }
 
       column_k = 0;
