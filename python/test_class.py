@@ -631,6 +631,38 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_halofit_pk_equal(self):
+        """Check that with pk_eq, P_NL at z is the one of the model with constant w sharing the same distance to recombination and P_L(z)"""
+        settings = {'output': 'mPk', 'non_linear': 'halofit', 'P_k_max_1/Mpc': 10., 'z_max_pk': 1.,
+                    'Omega_Lambda': 0., 'cs2_fld': 1., 'A_s': 2.1e-9}
+        z = 6.**(2./9.)-1. # one of the redshifts at which the equivalent model is computed, for the default pk_eq_z_max and pk_eq_Nzlog
+        self.cosmo.set(dict(settings, w0_fld=-0.8, wa_fld=-0.8, pk_eq='yes'))
+        self.cosmo.compute()
+
+        def time_since_recombination(cosmo):
+            derived = cosmo.get_current_derived_parameters(['conformal_age', 'tau_rec'])
+            return derived['conformal_age']-derived['tau_rec']-(1.+z)*cosmo.angular_distance(z)
+
+        # find the equivalent constant w with the secant method
+        w, difference = [-1., -1.1], []
+        for iteration in range(8):
+            self.cosmo_newt.set(dict(settings, w0_fld=w[iteration], wa_fld=0.))
+            self.cosmo_newt.compute(level=['thermodynamics'])
+            difference.append(time_since_recombination(self.cosmo_newt)/time_since_recombination(self.cosmo)-1.)
+            if abs(difference[-1]) < 1.e-7:
+                break
+            if iteration > 0:
+                w.append(w[-1]-difference[-1]*(w[-1]-w[-2])/(difference[-1]-difference[-2]))
+        # give it the same linear spectrum at z
+        self.cosmo_newt.compute()
+        A_s = settings['A_s']*self.cosmo.pk_lin(0.1, z)/self.cosmo_newt.pk_lin(0.1, z)
+        self.cosmo_newt.set(A_s=A_s)
+        self.cosmo_newt.compute()
+        for k in [0.1, 1., 8.]:
+            self.assertLess(abs(self.cosmo.pk_lin(k, z)/self.cosmo_newt.pk_lin(k, z)-1.), 1.e-3)
+            self.assertLess(abs(self.cosmo.pk(k, z)/self.cosmo_newt.pk(k, z)-1.), 1.e-3)
+
     def has_incompatible_input(self):
 
         should_fail = False

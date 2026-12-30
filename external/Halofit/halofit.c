@@ -201,13 +201,6 @@ int halofit(
 
   }
 
-  class_call(background_at_tau(pba,tau,long_info,inter_normal,&last_index,pvecback),
-             pba->error_message,
-             pfo->error_message);
-
-  Omega_m = pvecback[pba->index_bg_Omega_m];
-  Omega_v = 1.-pvecback[pba->index_bg_Omega_m]-pvecback[pba->index_bg_Omega_r];
-
   // for debugging:
   //printf("Call Halofit at z=%e\n",1./pvecback[pba->index_bg_a]-1.);
 
