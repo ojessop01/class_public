@@ -631,6 +631,17 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('gauge', {'gauge': 'comoving'}, "gauge as 'comoving'"),
+        ('halofit', {'non_linear': 'halofit', 'halofit_min_k_nonlinear': 1.}, r'halofit_min_k_nonlinear\)=[0-9.]+e'),
+    ])
+    @attr('test_scenario')
+    def test_error_message_arguments(self, name, settings, message):
+        """Check that the error messages include the values that they refer to"""
+        self.cosmo.set(dict(settings, output='mPk'))
+        with self.assertRaisesRegex((CosmoSevereError, CosmoComputationError), message):
+            self.cosmo.compute()
+
     def has_incompatible_input(self):
 
         should_fail = False

@@ -306,7 +306,7 @@ int halofit(
 
   class_test(sigma > 1.,
              pfo->error_message,
-             "Your input value for the precision parameter halofit_min_k_nonlinear=%e is too large, such that sigma(R=1/halofit_min_k_nonlinear)=% > 1. For self-consistency, it should have been <1. Decrease halofit_min_k_nonlinear",
+             "Your input value for the precision parameter halofit_min_k_nonlinear=%e is too large, such that sigma(R=1/halofit_min_k_nonlinear)=%e > 1. For self-consistency, it should have been <1. Decrease halofit_min_k_nonlinear",
              ppr->halofit_min_k_nonlinear,sigma);
 
   xlogr2 = log(R)/log(10.);

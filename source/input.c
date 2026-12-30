@@ -2209,7 +2209,7 @@ int input_read_parameters_general(struct file_content * pfc,
       }
       else{
         class_stop(errmsg,
-                   "You specified the gauge as '%s'. It has to be one of {'newtonian','synchronous'}.");
+                   "You specified the gauge as '%s'. It has to be one of {'newtonian','synchronous'}.",string1);
       }
     }
 
