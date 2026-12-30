@@ -631,6 +631,17 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_idm_b_initial_temperature(self):
+        """Check that for n_index_idm_b = -3, dark matter starts from the solution in which T_idm/T_photon is nearly constant during radiation domination"""
+        self.cosmo.set({'f_idm': 1., 'm_idm': 1.e9, 'cross_idm_b': 1.e-38, 'n_index_idm_b': -3})
+        self.cosmo.compute(level=['thermodynamics'])
+        thermodynamics = self.cosmo.get_thermodynamics()
+        z = thermodynamics['z']
+        ratio = thermodynamics['T_idm [K]']/(1.+z)
+        ratio = np.interp(np.log([1.e6, 1.e7, 1.e8, 9.e8]), np.log(1.+z), ratio)
+        self.assertLess(np.max(ratio)/np.min(ratio), 2.)
+
     def has_incompatible_input(self):
 
         should_fail = False
