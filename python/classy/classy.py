@@ -1398,6 +1398,8 @@ class Class(Class_auto):
             units=1
 
         k[:] = self.fo.k[:k_size]*units
+        # P(k,z) is in Mpc**3, or (Mpc/h)**3 when h_units is True
+        units_pk = units**(-3)
 
         # get P(k,z) array
         for index_tau in range(self.fo.ln_tau_size):
@@ -1410,7 +1412,7 @@ class Class(Class_auto):
             # temp_pk has size self.fo.k_size, which can be larger than
             # k_size = self.fo.k_size_pk, the k-grid actually requested by the user:
             # crop it accordingly
-            pk[:, index_tau] = temp_pk[:k_size]
+            pk[:, index_tau] = temp_pk[:k_size]*units_pk
 
         return pk, k, z
 
@@ -1533,7 +1535,7 @@ class Class(Class_auto):
         Note that this function first gets P(k,z) and then corrects the output
         by the ratio of transfer functions [k^2(phi+psi)/d_m]^2.
         The optional argument nonlinear can be set to True for non-linear (default) or False for non-linear.
-        The optional argument h_units, set to False by default, can be set to True to have k in (h/Mpc).
+        The optional argument h_units, set to False by default, can be set to True to have k and the spectrum in (h/Mpc) instead of (1/Mpc).
         This function requires that the 'ouput' field contains at least one of 'mTk' or 'vTk'.
         The function returns a 2D grid of values for the Weyl potential.
 
