@@ -8959,8 +8959,13 @@ int perturbations_sources(
     if (ppt->gauge == synchronous) {
 
       /* cdm is always on in synchronous gauge, see error message above that checks gauge and has_cdm */
-      if (ppt->has_source_h == _TRUE_)
-        _set_source_(ppt->index_tp_h) = - 2 * y[ppw->pv->index_pt_delta_cdm];
+      if (ppt->has_source_h == _TRUE_) {
+        /* h = -2 delta_cdm, up to the initial value of delta_cdm when h=0, which is non-zero only for the CDI mode */
+        if ((ppt->has_cdi == _TRUE_) && (index_ic == ppt->index_ic_cdi))
+          _set_source_(ppt->index_tp_h) = - 2 * (y[ppw->pv->index_pt_delta_cdm] - ppr->entropy_ini);
+        else
+          _set_source_(ppt->index_tp_h) = - 2 * y[ppw->pv->index_pt_delta_cdm];
+      }
 
       if (ppt->has_source_h_prime == _TRUE_)
         _set_source_(ppt->index_tp_h_prime) = pvecmetric[ppw->index_mt_h_prime];
