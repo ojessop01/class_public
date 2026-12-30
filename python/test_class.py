@@ -631,6 +631,23 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('scaling', {'Omega_scf': 0.1, 'attractor_ic_scf': 'yes', 'scf_parameters': '10., 0., 0., 0.'}),
+        ('thawing', {'Omega_scf': 0.69, 'attractor_ic_scf': 'no', 'scf_tuning_index': 2, 'scf_parameters': '0.5, 100., 1.e-7, 0., 0., 0.'}),
+    ])
+    @attr('test_scenario')
+    def test_scalar_field_gauge_invariance(self, name, settings):
+        """Check that the spectra with a scalar field are the same in the synchronous and the Newtonian gauge"""
+        settings = dict(settings, **{'output': 'tCl mPk', 'P_k_max_1/Mpc': 1., 'l_max_scalars': 1000})
+        self.cosmo.set(dict(settings, gauge='synchronous'))
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, gauge='newtonian'))
+        self.cosmo_newt.compute()
+        cl_sync, cl_newt = self.cosmo.raw_cl()['tt'][2:], self.cosmo_newt.raw_cl()['tt'][2:]
+        self.assertLess(np.max(np.abs(cl_newt/cl_sync-1.)), COMPARE_CL_RELATIVE_ERROR_GAUGE)
+        for k in [1.e-3, 1.e-2, 0.1, 0.9]:
+            self.assertLess(abs(self.cosmo_newt.pk_lin(k, 0.)/self.cosmo.pk_lin(k, 0.)-1.), COMPARE_PK_RELATIVE_ERROR)
+
     def has_incompatible_input(self):
 
         should_fail = False

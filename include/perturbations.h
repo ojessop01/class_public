@@ -554,7 +554,7 @@ struct perturbations_vector
   int index_pt_theta_fld;  /**< dark energy velocity in true fluid case */
   int index_pt_Gamma_fld;  /**< unique dark energy dynamical variable in PPF case */
   int index_pt_phi_scf;  /**< scalar field density */
-  int index_pt_phi_prime_scf;  /**< scalar field velocity */
+  int index_pt_phi_prime_scf;  /**< scalar field velocity (minus the background one times psi in Newtonian gauge) */
 
   /* Boltzmann hierarchy for ultra-relativistic species. For scalar
      modes the code uses (delta_ur, theta_ur, shear_ur), connected to
