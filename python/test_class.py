@@ -82,6 +82,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -630,6 +631,37 @@ class TestClass(unittest.TestCase):
         for spectrum in ['tt', 'ee', 'bb']:
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
+
+    @parameterized.expand([
+        ('computed', {'output': 'tCl, sd', 'write_noninjection': 'yes'}, True),
+        ('only_exotic', {'output': 'tCl, sd', 'sd_only_exotic': 'yes', 'write_noninjection': 'yes'}, False),
+        ('no_distortions', {'output': 'tCl', 'write_noninjection': 'yes', 'write_exotic_injection': 'yes'}, False),
+    ])
+    @attr('test_scenario')
+    def test_write_noninjection(self, name, settings, is_computed):
+        """Check the file of non-injected photon heating written by the executable 'class'"""
+        class_dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..')
+        subprocess.check_call(['make', '-C', class_dir, 'class'], stdout=subprocess.DEVNULL)
+        output_dir = tempfile.mkdtemp()
+        try:
+            ini_file = os.path.join(output_dir, 'test.ini')
+            with open(ini_file, 'w') as f:
+                for key, value in dict(settings, l_max_scalars=100, root=os.path.join(output_dir, 'test'), overwrite_root='yes').items():
+                    f.write('{} = {}\n'.format(key, value))
+            self.assertEqual(subprocess.call([os.path.join(class_dir, 'class'), ini_file], cwd=class_dir, stdout=subprocess.DEVNULL), 0)
+            with open(os.path.join(output_dir, 'test_photon_noninjection.dat')) as f:
+                table = np.array([line.split() for line in f if not line.startswith('#')], dtype='float64')
+        finally:
+            shutil.rmtree(output_dir)
+        if is_computed:
+            z, heating = table.T
+            self.assertEqual(z[0], 0.)
+            self.assertTrue(np.all(np.diff(z) > 0.))
+            # The dissipation of acoustic waves dominates over the adiabatic cooling of baryons at high redshift
+            self.assertTrue(np.all(np.isfinite(heating)))
+            self.assertGreater(heating[-1], 0.)
+        else:
+            self.assertEqual(len(table), 0)
 
     def has_incompatible_input(self):
 

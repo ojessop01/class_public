@@ -124,6 +124,13 @@ int distortions_free(struct distortions * psd) {
     free(psd->x);
     free(psd->x_weights);
 
+    /** Delete non-injected heating (kept until here because it may be written in output files) */
+    if (psd->include_only_exotic == _FALSE_) {
+      class_call(noninjection_free(&(psd->ni)),
+                 psd->ni.error_message,
+                 psd->error_message);
+    }
+
     /** Delete noise file */
     if (psd->has_detector_file == _TRUE_) {
       free(psd->delta_Ic_array);
@@ -887,13 +894,6 @@ int distortions_compute_heating_rate(struct precision* ppr,
   }
 
   free(pvecback);
-
-  if (psd->include_only_exotic == _FALSE_) {
-    /** Update heating table with second order contributions */
-    class_call(noninjection_free(pni),
-               pni->error_message,
-               psd->error_message);
-  }
 
   return _SUCCESS_;
 }
