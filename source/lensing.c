@@ -643,7 +643,9 @@ int lensing_init(
     class_call(harmonic_cl_at_l(phr,l,cl_unlensed,cl_md,cl_md_ic),
                phr->error_message,
                ple->error_message);
-    cl_tt[l] = cl_unlensed[ple->index_lt_tt];
+    if (ple->has_tt==_TRUE_) {
+      cl_tt[l] = cl_unlensed[ple->index_lt_tt];
+    }
     cl_pp[l] = cl_unlensed[ple->index_lt_pp];
     if (ple->has_te==_TRUE_) {
       cl_te[l] = cl_unlensed[ple->index_lt_te];
