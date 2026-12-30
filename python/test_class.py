@@ -631,6 +631,21 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('halofit_z_0', 'halofit', 0.),
+        ('halofit_z_2', 'halofit', 2.),
+        ('hmcode_z_0', 'hmcode', 0.),
+        ('hmcode_z_2', 'hmcode', 2.),
+    ])
+    @attr('test_scenario')
+    def test_pk_when_nonlinear_corrections_not_computable(self, name, method, z_max_pk):
+        """Check that P(k,z) is the linear one if k_max is too small to compute the non-linear corrections at any redshift"""
+        self.cosmo.set({'output': 'mPk', 'non_linear': method, 'P_k_max_1/Mpc': 0.2, 'nonlinear_min_k_max': 0.2, 'z_max_pk': z_max_pk})
+        self.cosmo.compute()
+        for k in [0.01, 0.1]:
+            for z in set([0., 0.5*z_max_pk, z_max_pk]):
+                self.assertLess(abs(self.cosmo.pk(k, z)/self.cosmo.pk_lin(k, z)-1.), 1.e-10)
+
     def has_incompatible_input(self):
 
         should_fail = False
