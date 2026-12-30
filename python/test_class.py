@@ -631,6 +631,17 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_growth_factor_with_dcdm(self):
+        """Check that dark matter with a negligible decay rate has the same growth factor as cold dark matter"""
+        self.cosmo.set({'omega_cdm': 0.12})
+        self.cosmo.compute(level=['background'])
+        self.cosmo_newt.set({'omega_cdm': 0.02, 'omega_dcdmdr': 0.1, 'Gamma_dcdm': 1.e-3})
+        self.cosmo_newt.compute(level=['background'])
+        for z in [0.5, 2., 10.]:
+            self.assertLess(abs(self.cosmo_newt.scale_independent_growth_factor(z)/self.cosmo.scale_independent_growth_factor(z)-1.), 1.e-3)
+            self.assertLess(abs(self.cosmo_newt.scale_independent_growth_factor_f(z)/self.cosmo.scale_independent_growth_factor_f(z)-1.), 1.e-3)
+
     def has_incompatible_input(self):
 
         should_fail = False
