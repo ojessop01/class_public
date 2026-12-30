@@ -631,6 +631,17 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_exotic_injection_with_tau_reio(self):
+        """Check that with exotic energy injection, passing tau_reio or the corresponding z_reio gives the same thermal history"""
+        settings = {'DM_decay_fraction': 1., 'DM_decay_Gamma': 5.e-26}
+        self.cosmo.set(dict(settings, tau_reio=0.08))
+        self.cosmo.compute(level=['thermodynamics'])
+        self.cosmo_newt.set(dict(settings, z_reio=self.cosmo.get_current_derived_parameters(['z_reio'])['z_reio']))
+        self.cosmo_newt.compute(level=['thermodynamics'])
+        for key in ['Tb [K]', 'x_e']:
+            np.testing.assert_allclose(self.cosmo.get_thermodynamics()[key], self.cosmo_newt.get_thermodynamics()[key], rtol=5.e-5)
+
     def has_incompatible_input(self):
 
         should_fail = False
