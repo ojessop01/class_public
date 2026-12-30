@@ -133,10 +133,7 @@ int primordial_spectrum_at_k(
 
     if (mode == logarithmic) {
 
-      for (index_ic1 = 0; index_ic1 < ppm->ic_size[index_md]; index_ic1++) {
-        index_ic1_ic2 = index_symmetric_matrix(index_ic1,index_ic1,ppm->ic_size[index_md]);
-        output[index_ic1_ic2] = log(output[index_ic1_ic2]);
-      }
+      /* first the correlation angles, that involve the P(k)'s and not their logarithm */
       for (index_ic1 = 0; index_ic1 < ppm->ic_size[index_md]; index_ic1++) {
         for (index_ic2 = index_ic1+1; index_ic2 < ppm->ic_size[index_md]; index_ic2++) {
           index_ic1_ic2 = index_symmetric_matrix(index_ic1,index_ic2,ppm->ic_size[index_md]);
@@ -145,6 +142,10 @@ int primordial_spectrum_at_k(
                                           output[index_symmetric_matrix(index_ic2,index_ic2,ppm->ic_size[index_md])]);
           }
         }
+      }
+      for (index_ic1 = 0; index_ic1 < ppm->ic_size[index_md]; index_ic1++) {
+        index_ic1_ic2 = index_symmetric_matrix(index_ic1,index_ic1,ppm->ic_size[index_md]);
+        output[index_ic1_ic2] = log(output[index_ic1_ic2]);
       }
     }
   }
