@@ -631,6 +631,28 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @parameterized.expand([
+        ('Gamma_100', 100.),
+        ('Gamma_1000', 1.e3),
+        ('Gamma_10000', 1.e4),
+    ])
+    @attr('test_scenario')
+    def test_dcdm_shooting(self, name, Gamma_dcdm):
+        """Check that the density of decaying dark matter can be entered today or initially, and as Omega or omega"""
+        h = 0.67
+        settings = {'h': h, 'omega_cdm': 0.1, 'Gamma_dcdm': Gamma_dcdm}
+        omega_ini_dcdm = 0.02
+        self.cosmo.set(dict(settings, omega_ini_dcdm=omega_ini_dcdm))
+        self.cosmo.compute(level=['background'])
+        rho_dcdm, rho_dr = [self.cosmo.get_background()[key][-1] for key in ['(.)rho_dcdm', '(.)rho_dr']]
+        Omega_dcdmdr = (rho_dcdm+rho_dr)/self.cosmo.Hubble(0)**2
+        for density in [{'Omega_ini_dcdm': omega_ini_dcdm/h**2}, {'omega_dcdmdr': Omega_dcdmdr*h**2}, {'Omega_dcdmdr': Omega_dcdmdr}]:
+            self.cosmo_newt.set(dict(settings, **density))
+            self.cosmo_newt.compute(level=['background'])
+            self.assertLess(abs(self.cosmo_newt.get_background()['(.)rho_dr'][-1]/rho_dr-1.), 10.*COMPARE_SHOOTING_RELATIVE_ERROR)
+            self.cosmo_newt.struct_cleanup()
+            self.cosmo_newt.empty()
+
     def has_incompatible_input(self):
 
         should_fail = False

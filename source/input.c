@@ -1259,8 +1259,9 @@ int input_get_guess(double *xguess,
         a_decay = 1.0;
       else
         a_decay = pow(1+(gamma*gamma-1.)/Omega_M,-1./3.);
-      xguess[index_guess] = pfzw->target_value[index_guess]/ba.h/ba.h/a_decay;
-      dxdy[index_guess] = 1./a_decay/ba.h/ba.h;
+      /* the unknown is omega_ini_dcdm, but the function to be zeroed is a difference of Omega's */
+      xguess[index_guess] = pfzw->target_value[index_guess]/a_decay;
+      dxdy[index_guess] = 1./a_decay*ba.h*ba.h;
       break;
     case Omega_scf:
       /* *
@@ -1293,9 +1294,10 @@ int input_get_guess(double *xguess,
       else
         a_decay = pow(1+(gamma*gamma-1.)/Omega_M,-1./3.);
       xguess[index_guess] = pfzw->target_value[index_guess]*a_decay;
-      dxdy[index_guess] = a_decay;
-      if (gamma > 100)
-        dxdy[index_guess] *= gamma/100;
+      /* the function to be zeroed is Omega_dcdmdr minus the density found today, which hardly depends on Omega_dcdmdr */
+      dxdy[index_guess] = 1.;
+      if (pfzw->target_name[index_guess] == omega_ini_dcdm)
+        dxdy[index_guess] = ba.h*ba.h;
       break;
 
     case sigma8:
