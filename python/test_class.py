@@ -631,6 +631,36 @@ class TestClass(unittest.TestCase):
             self.assertLess(np.max(np.abs(cl_newt[spectrum][2:]/cl_sync[spectrum][2:]-1.)),
                             COMPARE_CL_RELATIVE_ERROR, spectrum)
 
+    @attr('test_scenario')
+    def test_fluid_perturbations_output(self):
+        """Check that the output of fluid perturbations, always converted to the Newtonian gauge, is the same when running in both gauges"""
+        settings = {'Omega_Lambda': 0., 'w0_fld': -0.9, 'wa_fld': 0.1, 'use_ppf': 'no', 'output': 'mTk',
+                    'k_output_values': '0.001', 'P_k_max_1/Mpc': 0.1, 'tol_perturbations_integration': 1.e-7}
+        self.cosmo.set(dict(settings, gauge='synchronous'))
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, gauge='newtonian'))
+        self.cosmo_newt.compute()
+        outputs = [cosmo.get_perturbations()['scalar'][0] for cosmo in (self.cosmo, self.cosmo_newt)]
+        for column in ['delta_rho_fld', 'rho_plus_p_theta_fld', 'delta_p_fld']:
+            for a in [0.1, 0.5, 1.]:
+                sync, newt = [np.interp(a, output['a'], output[column]) for output in outputs]
+                self.assertLess(abs(sync/newt-1.), 2.e-2, column)
+
+    @attr('test_scenario')
+    def test_scalar_field_perturbations_output(self):
+        """Check that delta_scf is converted to the Newtonian gauge like the density contrast of baryons, up to a factor 1+w"""
+        settings = {'Omega_scf': 0.1, 'attractor_ic_scf': 'yes', 'scf_parameters': '10., 0., 0., 0.',
+                    'output': 'mTk', 'k_output_values': '0.001', 'P_k_max_1/Mpc': 0.1}
+        self.cosmo.set(settings)
+        self.cosmo.compute()
+        self.cosmo_newt.set(dict(settings, get_perturbations_in_current_gauge='yes'))
+        self.cosmo_newt.compute()
+        newt, sync = [cosmo.get_perturbations()['scalar'][0] for cosmo in (self.cosmo, self.cosmo_newt)]
+        background = self.cosmo.get_background()
+        ln_a = -np.log(1.+background['z'])
+        w = np.interp(np.log(newt['a']), ln_a, background['(.)p_scf']/background['(.)rho_scf'])
+        np.testing.assert_allclose(newt['delta_scf']-sync['delta_scf'], (1.+w)*(newt['delta_b']-sync['delta_b']), rtol=1.e-2)
+
     def has_incompatible_input(self):
 
         should_fail = False
