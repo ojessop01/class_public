@@ -9476,6 +9476,8 @@ int perturbations_print_variables(double tau,
   double delta_idr=0., theta_idr=0., shear_idr=0.;
   double delta_rho_scf=0., rho_plus_p_theta_scf=0.;
   double delta_scf=0., theta_scf=0.;
+  double delta_rho_fld=0., rho_plus_p_theta_fld=0., delta_p_fld=0.;
+  double w_fld, dw_over_da_fld, integral_fld, rho_prime_fld;
   /** - ncdm sector begins */
   int n_ncdm;
   double *delta_ncdm=NULL, *theta_ncdm=NULL, *shear_ncdm=NULL, *delta_p_over_delta_rho_ncdm=NULL;
@@ -9804,6 +9806,12 @@ int perturbations_print_variables(double tau,
 
     }
 
+    if (pba->has_fld == _TRUE_) {
+      delta_rho_fld = ppw->delta_rho_fld;
+      rho_plus_p_theta_fld = ppw->rho_plus_p_theta_fld;
+      delta_p_fld = ppw->delta_p_fld;
+    }
+
     /* converting synchronous variables to newtonian ones */
     if ((ppt->gauge == synchronous) && (ppt->get_perturbations_in_current_gauge == _FALSE_)) {
 
@@ -9870,8 +9878,17 @@ int perturbations_print_variables(double tau,
       }
 
       if (pba->has_scf == _TRUE_) {
-        delta_scf += alpha*(-3.0*H*(1.0+pvecback[pba->index_bg_p_scf]/pvecback[pba->index_bg_rho_scf]));
+        delta_scf += alpha*(-3.0*a*H*(1.0+pvecback[pba->index_bg_p_scf]/pvecback[pba->index_bg_rho_scf]));
         theta_scf += k*k*alpha;
+      }
+
+      if (pba->has_fld == _TRUE_) {
+        class_call(background_w_fld(pba,a,&w_fld,&dw_over_da_fld,&integral_fld), pba->error_message, error_message);
+        rho_prime_fld = -3.*a*H*(1.+w_fld)*pvecback[pba->index_bg_rho_fld];
+        /* here p_fld' = (w_fld rho_fld)', with w_fld' = a^2 H dw_fld/da */
+        delta_rho_fld += rho_prime_fld*alpha;
+        rho_plus_p_theta_fld += (1.+w_fld)*pvecback[pba->index_bg_rho_fld]*k*k*alpha;
+        delta_p_fld += (w_fld*rho_prime_fld + a*a*H*dw_over_da_fld*pvecback[pba->index_bg_rho_fld])*alpha;
       }
 
     }
@@ -9956,9 +9973,9 @@ int perturbations_print_variables(double tau,
     class_store_double(dataptr, delta_scf, pba->has_scf, storeidx);
     class_store_double(dataptr, theta_scf, pba->has_scf, storeidx);
     /** Fluid */
-    class_store_double(dataptr, ppw->delta_rho_fld, pba->has_fld, storeidx);
-    class_store_double(dataptr, ppw->rho_plus_p_theta_fld, pba->has_fld, storeidx);
-    class_store_double(dataptr, ppw->delta_p_fld, pba->has_fld, storeidx);
+    class_store_double(dataptr, delta_rho_fld, pba->has_fld, storeidx);
+    class_store_double(dataptr, rho_plus_p_theta_fld, pba->has_fld, storeidx);
+    class_store_double(dataptr, delta_p_fld, pba->has_fld, storeidx);
     //fprintf(ppw->perturbations_output_file,"\n");
 
   }
