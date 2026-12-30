@@ -387,7 +387,7 @@ int lensing_init(
     icount += 3*num_mu*(ple->l_unlensed_max+1);
   }
 
-  if (ple->has_ee==_TRUE_ || ple->has_bb==_TRUE_) {
+  if (ple->has_ee==_TRUE_ || ple->has_bb==_TRUE_ || ppr->lensing_C2_order > 2) {
 
     class_alloc(d22,
                 num_mu*sizeof(double*),
@@ -464,7 +464,7 @@ int lensing_init(
     icount += 3*num_mu*(ple->l_unlensed_max+1);
   }
 
-  if (ple->has_ee==_TRUE_ || ple->has_bb==_TRUE_) {
+  if (ple->has_ee==_TRUE_ || ple->has_bb==_TRUE_ || ppr->lensing_C2_order > 2) {
 
     for (index_mu=0; index_mu<num_mu; index_mu++) {
       d22[index_mu] = &(buf_dxx[icount+index_mu            * (ple->l_unlensed_max+1)]);
@@ -531,7 +531,7 @@ int lensing_init(
 
   }
 
-  if (ple->has_ee==_TRUE_ || ple->has_bb==_TRUE_) {
+  if (ple->has_ee==_TRUE_ || ple->has_bb==_TRUE_ || ppr->lensing_C2_order > 2) {
 
     class_call(lensing_dm1m2(ple,mu,num_mu,ple->l_unlensed_max,2,2,d22),
                ple->error_message,
@@ -1043,7 +1043,7 @@ int lensing_init(
     free(d3m1);
     free(d4m2);
   }
-  if (ple->has_ee==_TRUE_ || ple->has_bb==_TRUE_) {
+  if (ple->has_ee==_TRUE_ || ple->has_bb==_TRUE_ || ppr->lensing_C2_order > 2) {
     free(d22);
     free(d31);
     free(d3m3);
