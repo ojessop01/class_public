@@ -125,7 +125,7 @@ perturbations:
 primordial:
 
   - function:         "primordial_spectrum_at_k"
-    malloc_pointers:  ["output"]
+    malloc_pointers:  ["pk"]
     malloc_sizes:     [["ic_ic_size[index_md]"]]
 
   - function:         "primordial_output_data"
