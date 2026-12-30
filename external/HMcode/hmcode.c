@@ -473,10 +473,10 @@ int hmcode_compute(
 
   class_call(array_search_bisect(ppr->nsteps_for_p1h_integral,nu_arr,nu_nl,&index_nl,pfo->error_message), pfo->error_message, pfo->error_message);
 
-  r1 = r_real[index_nl-1];
-  r2 = r_real[index_nl+2];
-  nu1 = nu_arr[index_nl-1];
-  nu2 = nu_arr[index_nl+2];
+  r1 = r_real[MAX(index_nl-1,0)];
+  r2 = r_real[MIN(index_nl+2,ppr->nsteps_for_p1h_integral-1)];
+  nu1 = nu_arr[MAX(index_nl-1,0)];
+  nu2 = nu_arr[MIN(index_nl+2,ppr->nsteps_for_p1h_integral-1)];
 
   /* As an initial guess, we adopt the linear interpolation */
   r_nl = (nu_nl-nu_arr[index_nl])/(nu_arr[index_nl+1]-nu_arr[index_nl])*(r_real[index_nl+1]-r_real[index_nl]) + r_real[index_nl];
