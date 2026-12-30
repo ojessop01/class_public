@@ -750,7 +750,10 @@ int hmcode_compute(
                            mb = mbar_bar*pow(10,mbarz_bar*z_at_tau);
                            ratio_m = pow(pba->h*mass[index_mass_p]/mb,2.); //hmod%nbar
                            fb = pba->Omega0_b/pba->Omega0_m;
+                           /* all non-baryonic cold species behave like cdm in the halos */
                            fc = pba->Omega0_cdm/pba->Omega0_m;
+                           if (pba->has_idm == _TRUE_) fc += pba->Omega0_idm/pba->Omega0_m;
+                           if (pba->has_dcdm == _TRUE_) fc += pba->Omega0_dcdm/pba->Omega0_m;
                            fs = sb;
                            DMONLY_halo_mass_fraction = fc+(fb-fs)*ratio_m/(1.+ratio_m);
 
