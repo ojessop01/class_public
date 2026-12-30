@@ -6382,6 +6382,10 @@ int perturbations_initial_conditions(struct precision * ppr,
                  ppt->error_message,
                  "only adiabatic ic in presence of interacting dark radiation");
 
+      class_test((pba->has_idm == _TRUE_),
+                 ppt->error_message,
+                 "only adiabatic ic in presence of interacting dark matter");
+
       ppw->pv->y[ppw->pv->index_pt_delta_g] = ppr->entropy_ini*fracb*om*tau*(-2./3.+om*tau/4.);
       ppw->pv->y[ppw->pv->index_pt_theta_g] = -ppr->entropy_ini*fracb*om*ktau_two/12.;
 
@@ -6418,6 +6422,10 @@ int perturbations_initial_conditions(struct precision * ppr,
                  ppt->error_message,
                  "only adiabatic ic in presence of interacting dark radiation");
 
+      class_test((pba->has_idm == _TRUE_),
+                 ppt->error_message,
+                 "only adiabatic ic in presence of interacting dark matter");
+
       ppw->pv->y[ppw->pv->index_pt_delta_g] = ppr->entropy_ini*fracnu/fracg*(-1.+ktau_two/6.);
       ppw->pv->y[ppw->pv->index_pt_theta_g] = -ppr->entropy_ini*fracnu/fracg*k*k*tau*(1./4.-fracb/fracg*3./16.*om*tau);
 
@@ -6451,6 +6459,10 @@ int perturbations_initial_conditions(struct precision * ppr,
       class_test((pba->has_idr == _TRUE_),
                  ppt->error_message,
                  "only adiabatic ic in presence of interacting dark radiation");
+
+      class_test((pba->has_idm == _TRUE_),
+                 ppt->error_message,
+                 "only adiabatic ic in presence of interacting dark matter");
 
       ppw->pv->y[ppw->pv->index_pt_delta_g] = ppr->entropy_ini*k*tau*fracnu/fracg*
         (1. - 3./16.*fracb*(2.+fracg)/fracg*om*tau); /* small diff wrt camb */
